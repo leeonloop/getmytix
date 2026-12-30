@@ -35,7 +35,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const token = tokenStore.get();
+    // Never send a stale token on auth endpoints — it makes login itself 401.
+    const token = path.startsWith('/api/auth/') ? null : tokenStore.get();
     const res = await fetch(`${BASE}${path}`, {
       ...init,
       signal: controller.signal,
