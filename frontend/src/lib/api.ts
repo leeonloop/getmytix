@@ -51,7 +51,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       throw new ApiError(res.status, msg);
     }
     setDemoMode(false);
-    return (await res.json()) as T;
+    const data = await res.json();
+    // Spring Page<T> responses wrap the list in { content: [...] }.
+    if (data && !Array.isArray(data) && Array.isArray(data.content)) return data.content as T;
+    return data as T;
   } finally {
     clearTimeout(timer);
   }
@@ -76,7 +79,7 @@ export const api = {
     withFallback<AuthResponse>(() => request('/api/auth/register', post({ name, email, password })), () => mockApi.register(name, email, password)),
   login: (email: string, password: string) =>
     withFallback<AuthResponse>(() => request('/api/auth/login', post({ email, password })), () => mockApi.login(email, password)),
-  me: () => request<User>('/api/auth/me'),
+  me: () => request<User>('/api/users/me'),
 
   events: (params: { type?: string; city?: string; search?: string }) => {
     const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]);
@@ -87,8 +90,8 @@ export const api = {
     if (!ev) throw new Error('Event not found');
     return ev;
   }),
-  shows: (eventId: string) => withFallback<Show[]>(() => request(`/api/events/${eventId}/shows`), () => mockApi.shows(eventId)),
-  seats: (showId: string) => withFallback<Seat[]>(() => request(`/api/shows/${showId}/seats`), () => mockApi.seats(showId)),
+  shows: (eventId: string) => withFallback<Show[]>(() => request(`/api/shows?eventId=${eventId}`), () => mockApi.shows(eventId)),
+  seats: (showId: string) => withFallback<Seat[]>(async () => { const r = await request<{ seats: Seat[] }>(`/api/shows/${showId}/seats`); return Array.isArray(r) ? r : r.seats; }, () => mockApi.seats(showId)),
 
   lock: (input: { showId: string | number; eventTitle: string; showTime: string; seatLabels: string[]; totalAmount: number; venueName?: string; city?: string }) =>
     withFallback<Booking>(() => request('/api/bookings/lock', post(input)), () => mockApi.lock({ ...input, showId: String(input.showId) })),
