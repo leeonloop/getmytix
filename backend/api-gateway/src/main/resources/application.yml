@@ -1,0 +1,49 @@
+# API Gateway - routes /api/** to the owning microservice.
+# Service URLs are env-overridable so the same jar runs locally, in Docker
+# (service names as hosts) and in Kubernetes (DNS names) without code changes.
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      # WHY global CORS here: the browser only ever calls the gateway origin, so
+      # one CORS policy covers every service. Services themselves disable CORS.
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:5173"   # Vite dev server
+            allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+            allowedHeaders: "*"
+            allowCredentials: true
+      routes:
+        - id: user-service
+          uri: ${USER_SERVICE_URL:http://localhost:8081}
+          predicates: [Path=/api/auth/**,/api/users/**]
+        - id: catalog-service
+          uri: ${CATALOG_SERVICE_URL:http://localhost:8082}
+          predicates: [Path=/api/events/**,/api/shows/**,/api/venues/**,/api/admin/**,/api/organizer/**]
+        - id: booking-service
+          uri: ${BOOKING_SERVICE_URL:http://localhost:8083}
+          predicates: [Path=/api/bookings/**]
+        - id: payment-service
+          uri: ${PAYMENT_SERVICE_URL:http://localhost:8084}
+          predicates: [Path=/api/payments/**]
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8085}
+          predicates: [Path=/api/notifications/**]
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%X{traceId:-}] %logger{36} - %msg%n"
