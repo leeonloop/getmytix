@@ -20,7 +20,7 @@ spring:
             allowCredentials: true
       routes:
         - id: user-service
-          uri: ${USER_SERVICE_URL:http://localhost:8081}
+          uri: ${USER_SERVICE_URL:http://localhost:8181}
           predicates:
             - Path=/api/auth/**,/api/users/**
         - id: catalog-service
