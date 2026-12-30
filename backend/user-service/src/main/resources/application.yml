@@ -6,7 +6,7 @@
 #   kafka         (booking/notification) Kafka events instead of logging no-ops.
 # Activate e.g.:  --spring.profiles.active=postgres,redis,kafka
 server:
-  port: 8081
+  port: 8181
 
 spring:
   application:
