@@ -21,19 +21,24 @@ spring:
       routes:
         - id: user-service
           uri: ${USER_SERVICE_URL:http://localhost:8081}
-          predicates: [Path=/api/auth/**,/api/users/**]
+          predicates:
+            - Path=/api/auth/**,/api/users/**
         - id: catalog-service
           uri: ${CATALOG_SERVICE_URL:http://localhost:8082}
-          predicates: [Path=/api/events/**,/api/shows/**,/api/venues/**,/api/admin/**,/api/organizer/**]
+          predicates:
+            - Path=/api/events/**,/api/shows/**,/api/venues/**,/api/admin/**,/api/organizer/**
         - id: booking-service
           uri: ${BOOKING_SERVICE_URL:http://localhost:8083}
-          predicates: [Path=/api/bookings/**]
+          predicates:
+            - Path=/api/bookings/**
         - id: payment-service
           uri: ${PAYMENT_SERVICE_URL:http://localhost:8084}
-          predicates: [Path=/api/payments/**]
+          predicates:
+            - Path=/api/payments/**
         - id: notification-service
           uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8085}
-          predicates: [Path=/api/notifications/**]
+          predicates:
+            - Path=/api/notifications/**
 
 management:
   endpoints:
